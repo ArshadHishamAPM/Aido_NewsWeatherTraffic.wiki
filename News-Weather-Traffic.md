@@ -7,7 +7,7 @@ In this app the user will be able to find out the upcoming forecast of the weath
 * 3. Traffic
 
 **Code**
-
+```
 `public class MainActivity extends AppCompatActivity {`
 
     `@Override`
@@ -18,13 +18,13 @@ In this app the user will be able to find out the upcoming forecast of the weath
         `startActivity(intent);`
     `}`
 `}`
-
+```
 ### 1. Weather Forecast 
 
 The weather forecast segment will help the user to find the upcoming weather of their current place. It will help the user to find the current weather and the weather of the upcoming days as well.
 
 **Code**
-
+```
 `public class WeatherForcast extends AppCompatActivity {`
 
     `RecyclerView mRecyclerView;
@@ -344,13 +344,13 @@ The weather forecast segment will help the user to find the upcoming weather of 
     `}`
 
 `}`
-
+```
 ### 2. News
 
 The new segment of the app is used to get all the latest news.All the news across the globe are gathered and it will be shown to the user.The user can choose which news they want to read.
 
 **Code**
-
+```
 ``public class NewsActivity extends AppCompatActivity {``
 
     ``private ViewPager mPager;``
@@ -600,13 +600,13 @@ The new segment of the app is used to get all the latest news.All the news acros
         ``super.onPostCreate(savedInstanceState);``
         ``mDrawerToggle.syncState();``
     ``}``
-
+```
 `### 3. Traffic`
 
 `The traffic app is used to find if there is any traffic on the road. using the geo location the user will be able to find the traffic near by them and which ever route to take and to avoid.This way the user can avoid traffic and will be able to take the fastest route possible.`
 
 `**Code**`
-
+```
 `public class MapsActivity extends AppCompatActivity implements OnMapReadyCallback, GoogleApiClient.ConnectionCallbacks,`
         `GoogleApiClient.OnConnectionFailedListener,`
         `LocationListener {`
@@ -1282,7 +1282,7 @@ The new segment of the app is used to get all the latest news.All the news acros
 
 `}`
 `}`
-
+```
 
 
 
