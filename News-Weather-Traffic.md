@@ -601,9 +601,9 @@ The new segment of the app is used to get all the latest news.All the news acros
         ``mDrawerToggle.syncState();``
     ``}``
 ```
-`### 3. Traffic`
+### 3. Traffic
 
-`The traffic app is used to find if there is any traffic on the road. using the geo location the user will be able to find the traffic near by them and which ever route to take and to avoid.This way the user can avoid traffic and will be able to take the fastest route possible.`
+The traffic app is used to find if there is any traffic on the road. using the geo location the user will be able to find the traffic near by them and which ever route to take and to avoid.This way the user can avoid traffic and will be able to take the fastest route possible.
 
 `**Code**`
 ```
