@@ -79,7 +79,9 @@ In android studio 3.6.3 support both android and androidx libraries.latest is an
 
 ### News,Traffic and Traffic
 Its activity contain both java file and xml file.in xml file contains some old  xml design tags that are not supported by android studio 3.6.3.so i change tag to supported format like.
+
 Xml(toolbar)
+```
 <android.support.v7.widget.Toolbar xmlns:android="http://schemas.android.com/apk/res/android"
    xmlns:app="http://schemas.android.com/apk/res-auto"
    android:id="@+id/toolbar_home"
@@ -89,7 +91,7 @@ Xml(toolbar)
    android:minHeight="?attr/actionBarSize"
    app:titleTextColor="@android:color/white">
    <!--android:background="?attr/colorPrimary"-->
-
+```
 We must to import toolbar libraries to all activity java files they use toolbar.
 Only this libraries support toolbar in android ,that is 
 import android.support.v7.widget.Toolbar;
@@ -179,6 +181,10 @@ Generate google api key and restrict this api key to protect from other app.
 Open the google console with mail id and create project and generate key to add map to app.
 
 https://developers.google.com/maps/documentation/android-sdk/get-api-key refer this link to create and restrict the generted key.
+
+In Traffic have 2 pages one is showing traffic between stanford and palo Alto ,this is we set by default.on other page contain the traffic between the user location and destination.we can switch these pages by there is one button on right_top side.
+
+we enter the destination and press the go button .first we getting the default page after that click the button on right top side to get the traffic between the current location and destination.
 We are adding more libraries to our project, so enable multidex to support large no of libraries.
  
 
