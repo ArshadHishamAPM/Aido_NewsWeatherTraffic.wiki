@@ -1,12 +1,12 @@
-NewsWeatherTraffic App contains 3 sections,that are
+**NewsWeatherTraffic** App contains 3 sections,that are
 
-News
-Traffic
-Weather
+* News
+* Traffic
+* Weather
 
 In NewsWeatherTraffic App, we changed the packages used by these sections to new versions.in latest android studio 3.6.3 support targetsdkversion and compliesdkversion upto 29.every apk building we are using both compile sdk version and target sdk version is greater than 25.because more than sdk 25 platform support several libraries.on the same way we want to set minimum sdk version to more than 17 because less than 17 sdk version not supporting several packages like map packages.
 pply plugin: 'com.android.application'
-
+```
 android {
    compileSdkVersion 27
 //    buildToolsVersion "27.1.1"
@@ -26,10 +26,11 @@ android {
        }
    }
 }
-
+```
 We need to import several libraries to News ,Traffic and Weather to perform its function by adding corresponding packages in build.gradle(app)  of NewsWeatherTraffic App.
 
 The packages are:
+```
   implementation 'com.google.android.gms:play-services:11.0.4'
    implementation 'com.android.volley:volley:1.1.0'
 //    compile 'com.android.support:design:25.3.1'
@@ -73,10 +74,10 @@ The packages are:
    implementation 'com.android.support:support-v4:27.1.1'
 
    implementation 'com.android.volley:volley:1.1.1'
-
+```
 In android studio 3.6.3 support both android and androidx libraries.latest is androidx many of our app are created in androidx format.butNewsWeatherTraffic app doesn’t use androidx libraries so my aim is to make android libraries is supported by android studio 3.6.3. 
 
-News,Traffic and Traffic
+### News,Traffic and Traffic
 Its activity contain both java file and xml file.in xml file contains some old  xml design tags that are not supported by android studio 3.6.3.so i change tag to supported format like.
 Xml(toolbar)
 <android.support.v7.widget.Toolbar xmlns:android="http://schemas.android.com/apk/res/android"
@@ -98,8 +99,8 @@ All these 3 sections we change both xml design tags and import corresponding lib
 Import libraries:
 All 3 sections contains several activities, all of these contain corresponding libraries.import the libraries in supported format.here showing only few imports of first activitiy of 3 sections.
 
-News
-
+### News
+```
 import android.support.v4.widget.DrawerLayout;
 import android.support.v7.app.ActionBarDrawerToggle;
 import android.support.v7.app.AppCompatActivity;
@@ -122,8 +123,9 @@ import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
 
 etc…………………………………………………………………….
-
-Traffic
+```
+### Traffic
+```
 import com.android.volley.toolbox.Volley;
 import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.api.GoogleApiClient;
@@ -145,8 +147,9 @@ import com.google.android.gms.tasks.OnSuccessListener;
 
 etc…………………………………………………………………….
 
-
-Weather
+```
+### Weather
+```
  import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.AdapterView;
@@ -165,13 +168,13 @@ import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
 
 etc…………………………………………………………………….
-
+```
 In Traffic and weather need  google api key for your project to support map and add these key in manifest file.
-
+```
 <meta-data
    android:name="com.google.android.geo.API_KEY"
    android:value="AIzaSyA3W_ptuXXWQ9aHp3DHP6US7aVSg92s1Po" />
-
+```
 Generate google api key and restrict this api key to protect from other app.
 Open the google console with mail id and create project and generate key to add map to app.
 
