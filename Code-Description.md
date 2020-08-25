@@ -347,3 +347,116 @@ If the user clicks on the menu bar items and if the position is 0, it will call 
         }
     }
 ```
+### Weather
+When the user clicks on menu bar,weather, the position is 2 and main program will call the weatherforecast class. It will display the layout content_weather_forcast and set title as weather. First it will show the weather report of Palo Alto. The user can enter the city name where in which we want the weather report. If the user had entered any city name or removed Palo Alto it will call the function getWeather().
+```
+        setContentView(R.layout.content_weather_forcast);
+        Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        TextView mTitle = (TextView) toolbar.findViewById(R.id.toolbar_title);
+        mTitle.setText("Weather");
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        cityname = (EditText) findViewById(R.id.cityName);
+        cityname.setText("Palo Alto");
+        mRecyclerView = (RecyclerView) findViewById(R.id.recycler_view);
+        mRecyclerView.setHasFixedSize(true);
+        cityname.setOnEditorActionListener(new TextView.OnEditorActionListener() {
+            public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
+                if ((event != null && (event.getKeyCode() == KeyEvent.KEYCODE_ENTER)) || (actionId == EditorInfo.IME_ACTION_DONE)) {
+                    Log.i("pressed","Enter pressed");
+                    inputManager.hideSoftInputFromWindow(
+                            getCurrentFocus().getWindowToken(),
+                            InputMethodManager.HIDE_NOT_ALWAYS);
+                    String name = cityname.getText().toString();
+                    if (name != null) {
+                        url = "http://api.openweathermap.org/data/2.5/forecast?q="+name+"&appid=291b3a14d9367e0fff371be2a1912b44";
+                        getWeather(url);
+                    }
+                    else {
+
+                        Toast.makeText(getApplicationContext(),"Please Enter city name",Toast.LENGTH_SHORT).show();
+                    }
+                }
+                return true;
+            }
+        });
+```
+The getWeather() is given below. It will get the weather report as JSON response and will pass it to weatherModel() function. From there it will display in the correct model. 
+```
+public void getWeather(String url){
+        RequestQueue queue = Volley.newRequestQueue(this);
+        JsonObjectRequest jsObjRequest = new JsonObjectRequest
+                (Request.Method.GET, url, null, new Response.Listener<JSONObject>() {
+
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        wheatherDataList.clear();
+                        //mTxtDisplay.setText("Response: " + response.toString());
+                        String message="",main=null,description=null;
+                        Log.i("response","called");
+                        Log.i("response", response.toString());
+                        String weatherinfo= null;
+                        try {
+                            //weatherinfo = response.getString("weather");
+                            weatherinfo = response.getString("list");
+                        } catch (JSONException e) {
+                            e.printStackTrace();
+                        }
+                        Log.i("weatherinfo",weatherinfo);
+                        JSONArray array= null;
+                        try {
+                            array = new JSONArray(weatherinfo);
+                        } catch (JSONException e) {
+                            e.printStackTrace();
+                        }
+                        for(int i=0;i<array.length();i++) {
+                            JSONObject jsonPart = null;
+                            try {
+                                jsonPart = array.getJSONObject(i);
+                                Log.i("date", jsonPart.getString("dt_txt"));
+                                String date = jsonPart.getString("dt_txt");
+                                String object = jsonPart.getString("main");
+                                JSONObject object1 = new JSONObject(object);
+                                Log.i("temp", object1.getString("temp"));
+                                String temp = object1.getString("temp");
+                                String humidity = object1.getString("humidity");
+                                String pressure = object1.getString("pressure");
+                                Log.i("humidity", object1.getString("humidity"));
+                                Log.i("pressure", object1.getString("pressure"));
+
+                                String weather = jsonPart.getString("weather");
+                                JSONArray array1 = new JSONArray(weather);
+                                for (int j = 0; j < array1.length(); j++) {
+                                    JSONObject jsonPart1 = array1.getJSONObject(j);
+                                    weatherModel = new WeatherModel();
+                                    main = jsonPart1.getString("main");
+                                    Log.i("main", jsonPart1.getString("main"));
+                                    description = jsonPart1.getString("description");
+                                    Log.i("description", jsonPart1.getString("description"));
+                                    message += main + ":" + description + "\r\n";
+                                    String listcontent = main + ":" + description;
+                                    list.add(listcontent);
+                                    weatherModel.setWeatherinfo(description);
+                                    weatherModel.setDate(date);
+                                    Log.i("date1", weatherModel.getDate());
+                                    weatherModel.setHumidity(humidity);
+                                    weatherModel.setPressure(pressure);
+                                    weatherModel.setTemp(temp);
+                                    wheatherDataList.add(weatherModel);
+                                }
+                                mRecyclerView.setAdapter(new RecylerviewAdapter(WeatherForcast.this,wheatherDataList));
+                            } catch (JSONException e) {
+                                e.printStackTrace();
+                            }
+                        }
+                    }
+                }, new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        // TODO Auto-generated method stub
+                        Log.i("response",error.toString());
+                    }
+                });
+        queue.add(jsObjRequest);
+    }
+```
