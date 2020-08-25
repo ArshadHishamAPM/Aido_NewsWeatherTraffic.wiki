@@ -12,7 +12,7 @@ public class MainActivity extends AppCompatActivity {
 }
 ```
 ### NewsActivity
-Here the layout activity_news is shown. A menu bar is shown in the left drawer with an array list of news, weather and traffic. here for the toolbar, title 'news' is given.
+Here the layout activity_news is shown. A menu bar is shown in the left drawer with an array list of news, weather and traffic. here for the toolbar, title 'news' is given. It will call the ScreenSlidePageFragment() function. It will check the menu bar item clicked function for calling the corresponding activity.
 ```
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -61,28 +61,11 @@ Here the layout activity_news is shown. A menu bar is shown in the left drawer w
 
         mPager = (ViewPager) findViewById(R.id.pager);
         mPagerAdapter = new ScreenSlidePagerAdapter(getSupportFragmentManager(),list);
-
-
-        mPager.setAdapter(mPagerAdapter);
-       // mPagerAdapter.notifyDataSetChanged();
-        mPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
-            @Override
-            public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
-
-            }
-
-            @Override
-            public void onPageSelected(int position) {
-                Log.i("pageNo",String.valueOf(position));
-            }
-            @Override
-            public void onPageScrollStateChanged(int state) {
-            }
-        });
+        
         getNews();
     }
 ```
-For sliding the pages we are calling the screenslidepagefragment. 
+For sliding the pages we are calling the screenslidepagefragment. So more news will be in the right side of the screen and we can slide each news. 
 ```
 private class ScreenSlidePagerAdapter extends FragmentStatePagerAdapter {
         ArrayList<NewsModel> list1 = new ArrayList<>();
@@ -99,19 +82,9 @@ private class ScreenSlidePagerAdapter extends FragmentStatePagerAdapter {
            // mPagerAdapter.notifyDataSetChanged();
             return   screenSlidePageFragment.newInstance(list1.get(position));
         }
-
-        @Override
-        public int getCount() {
-
-            return list.size();
-        }
-        @Override
-        public int getItemPosition(Object object) {
-            return POSITION_NONE;
-        }
     }
 ```
-The oncreate() method will call the getNews() function, which is used to fetch and display the news for user.
+The oncreate() method will call the getNews() function, which is used to fetch and display the news for user. The result will be as JSON response which is further taken into our required format using model.
 ```
 public void getNews(){
         //news Api org
@@ -260,7 +233,6 @@ This activity will check whether any designation address is given by the user to
 It will call the getRoute() function if the entered address string is not null. Passing the address as string to the url and feteching the data as response. It will get the altitude and longitude. If the location is changed, it will get the current poosition.
 ```
   public void getRoute(String addressName) {
-        //url = "https://maps.googleapis.com/maps/api/distancematrix/json?units=imperial&origins=arekere+bangluru&destinations=indranagar+bangluru&key=AIzaSyBu4xO13m6GZCiUWmsZcYo2thfZF390zfo";
         url = "https://maps.googleapis.com/maps/api/geocode/json?address="+addressName+"&key=AIzaSyBu4xO13m6GZCiUWmsZcYo2thfZF390zfo";
         RequestQueue queue = Volley.newRequestQueue(this);
         JsonObjectRequest jsObjRequest = new JsonObjectRequest
@@ -268,8 +240,6 @@ It will call the getRoute() function if the entered address string is not null. 
 
                     @Override
                     public void onResponse(JSONObject response) {
-                        //mTxtDisplay.setText("Response: " + response.toString());
-                        //MarkerPoints.clear();
                        if(destinatiomarker!=null){
                            destinatiomarker.remove();
                        }
@@ -391,13 +361,11 @@ public void getWeather(String url){
                     @Override
                     public void onResponse(JSONObject response) {
                         wheatherDataList.clear();
-                        //mTxtDisplay.setText("Response: " + response.toString());
                         String message="",main=null,description=null;
                         Log.i("response","called");
                         Log.i("response", response.toString());
                         String weatherinfo= null;
                         try {
-                            //weatherinfo = response.getString("weather");
                             weatherinfo = response.getString("list");
                         } catch (JSONException e) {
                             e.printStackTrace();
@@ -458,5 +426,81 @@ public void getWeather(String url){
                     }
                 });
         queue.add(jsObjRequest);
+    }
+```
+Here, we are fetching the data date wise. It will display the data based on the latest date and time. It will fetch the JSON response and will change it into the string model which we want to display. 
+```
+public WeatherModel() {
+    }
+
+    public void setWeatherinfo(String weatherinfo) {
+        this.weatherinfo = weatherinfo;
+    }
+
+    public String getTemp() {
+        return temp;
+    }
+
+    public void setTemp(String temp) {
+        this.temp = temp;
+    }
+
+    public String getHumidity() {
+        return humidity;
+    }
+
+    public void setHumidity(String humidity) {
+        this.humidity = humidity;
+    }
+
+    public String getPressure() {
+        return pressure;
+    }
+
+    public void setPressure(String pressure) {
+        this.pressure = pressure;
+    }
+
+    public String getDate() {
+        return date;
+    }
+
+    public void setDate(String date) {
+        this.date = date;
+    }
+
+    @Override
+    public int describeContents() {
+        return 0;
+    }
+
+    @Override
+    public void writeToParcel(Parcel dest, int flags) {
+        dest.writeString(weatherinfo);
+        dest.writeString(temp);
+        dest.writeString(humidity);
+        dest.writeString(date);
+        dest.writeString(pressure);
+```
+It will also check the item clicked in the menu bar. If the item clicked is new, which have position 0, it will call the news activity. If the position of item clicked is 1, that is traffic will execute the maps activity. If the item clicked is weather itself, the drawer will be closed.
+```
+private class DrawerItemClickListener implements ListView.OnItemClickListener {
+        @Override
+        public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+            if(position==0){
+                Intent intent = new Intent(getApplicationContext(),NewsActivity.class);
+                startActivity(intent);
+                finish();
+            }
+            if(position==1){
+                Intent intent = new Intent(getApplicationContext(),MapsActivity.class);
+                startActivity(intent);
+                finish();
+            }
+            if(position==2){
+                mDrawerLayout.closeDrawers();
+            return;
+            }
+        }
     }
 ```
