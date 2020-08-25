@@ -202,7 +202,7 @@ public class NewsModel {
     }
 }
 ```
-when the menu bar is clicked is checked by clicklistener function. If the position is 0 then it is news. If it is 1, then it will call the map activity. And if it is 2, it will go for weatherforecasting.
+The menu bar is clicked is checked by clicklistener function. If the position is 0, the drawer is closed. If it is 1, then it will call the maps activity and will move to its layout. And if it is 2, it will go for weather forecasting and its layout.
 ```
 private class DrawerItemClickListener implements ListView.OnItemClickListener {
         @Override
@@ -220,6 +220,129 @@ private class DrawerItemClickListener implements ListView.OnItemClickListener {
                         Intent intent = new Intent(getApplicationContext(),WeatherForcast.class);
                         startActivity(intent);
                         finish();
+            }
+        }
+    }
+```
+### MapsActivity
+if the position of the item clicked on the menu bar is 1, the news activity will call the map activity. While calling this activity, the oncreate() method will display the layout activity_maps with the toolbar title as Traffic. 
+```
+        setContentView(R.layout.activity_maps);
+        Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        TextView mTitle = (TextView) toolbar.findViewById(R.id.toolbar_title);
+        mTitle.setText("Traffic");
+```
+This activity will check whether any designation address is given by the user to check the traffic. If no address is given, it will give the message as 'please enter the address'. It will a;so call the drawer layout as same as newsactivity.
+```
+        address = (EditText) findViewById(R.id.address);
+        address.setOnEditorActionListener(new TextView.OnEditorActionListener() {
+            public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
+                if ((event != null && (event.getKeyCode() == KeyEvent.KEYCODE_ENTER)) || (actionId == EditorInfo.IME_ACTION_DONE)) {
+                    Log.i("pressed","Enter pressed");
+                    inputManager.hideSoftInputFromWindow(
+                            getCurrentFocus().getWindowToken(),
+                            InputMethodManager.HIDE_NOT_ALWAYS);
+                    String name = address.getText().toString();
+                    if(name!=null){
+                        String name1 = name.replaceAll(" ","+");
+                        getRoute(name1);
+                    }
+                    else {
+
+                        Toast.makeText(getApplicationContext(),"Please Enter destination",Toast.LENGTH_SHORT).show();
+                    }
+                }
+                return true;
+            }
+        });
+```
+It will call the getRoute() function if the entered address string is not null. Passing the address as string to the url and feteching the data as response. It will get the altitude and longitude. If the location is changed, it will get the current poosition.
+```
+  public void getRoute(String addressName) {
+        //url = "https://maps.googleapis.com/maps/api/distancematrix/json?units=imperial&origins=arekere+bangluru&destinations=indranagar+bangluru&key=AIzaSyBu4xO13m6GZCiUWmsZcYo2thfZF390zfo";
+        url = "https://maps.googleapis.com/maps/api/geocode/json?address="+addressName+"&key=AIzaSyBu4xO13m6GZCiUWmsZcYo2thfZF390zfo";
+        RequestQueue queue = Volley.newRequestQueue(this);
+        JsonObjectRequest jsObjRequest = new JsonObjectRequest
+                (Request.Method.GET, url, null, new Response.Listener<JSONObject>() {
+
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        //mTxtDisplay.setText("Response: " + response.toString());
+                        //MarkerPoints.clear();
+                       if(destinatiomarker!=null){
+                           destinatiomarker.remove();
+                       }
+                        Log.i("response", response.toString());
+                        String location = null;
+                        try {
+                            location = response.getString("results").toString();
+                        } catch (JSONException e) {
+                            e.printStackTrace();
+                        }
+                        try {
+                            JSONArray array = new JSONArray(location);
+
+                            for(int i=0;i<array.length();i++){
+                            JSONObject part = array.getJSONObject(i);
+                                String geometry = part.getString("geometry");
+                                Log.i("geometry",geometry);
+
+                                JSONObject part1=new JSONObject(geometry);
+                                JSONObject part2=part1.getJSONObject("location");
+
+
+                             lat1 = part2.getDouble("lat");
+                             lng1 = part2.getDouble("lng");
+                                destination = new LatLng(lat1,lng1);
+                            Log.i("lat1andLng1",String.valueOf(lat1)+"  "+String.valueOf(lng1));
+                                //LatLng latLng = new LatLng(lat1, lng1);
+                                MarkerOptions markerOptions = new MarkerOptions();
+
+                                markerOptions.position(destination);
+                                markerOptions.title("destination");
+                                markerOptions.icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED));
+                                destinatiomarker = mMap.addMarker(markerOptions);
+                                //move map camera
+                                mMap.moveCamera(CameraUpdateFactory.newLatLng(destination));
+                                //mMap.animateCamera(CameraUpdateFactory.zoomTo(20));
+                                if(MarkerPoints.size()>0){
+                                MarkerPoints.add(1,destination);
+                                }
+                           }
+                        } catch (JSONException e) {
+                            e.printStackTrace();
+                        }
+
+                        drawpath();
+                    }
+                }, new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                    }
+                });
+        queue.add(jsObjRequest);
+
+    }
+```
+If the user clicks on the menu bar items and if the position is 0, it will call the news activity and display its layout. If the position is 1, it will remain in the same traffic page and will close the drawer. If the position is 2,it will call the weather forecast activity and shows its layout page.
+```
+   private class DrawerItemClickListener implements ListView.OnItemClickListener {
+        @Override
+        public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+            if(position==0){
+                Intent intent = new Intent(getApplicationContext(),NewsActivity.class);
+                startActivity(intent);
+                finish();
+            }
+            if(position==1){
+                mDrawerLayout.closeDrawers();
+                return;
+            }
+            if(position==2){
+                Intent intent = new Intent(getApplicationContext(),WeatherForcast.class);
+                startActivity(intent);
+                finish();
             }
         }
     }
