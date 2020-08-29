@@ -98,7 +98,7 @@ In WebViewActivity class, the layout view activity_web_view is set as the conten
 ```
 The oncreate() method will call the getNews() function, which is used to fetch and display the news for user. The result will be as JSON response which is further taken into our required format using Newsmodel. It will get the articles of the JSON object as an array and processing the array is done. It will iterate over all the items in the array and will get the title, descriptioon and image of the news to different variables. Those are then passed to the NewsModel() to get the news in the specified model and to display it i the app view. An error listener will identify if any of the error occurs. when new news occurs, it is added to the queue as the json response.
 ```
-public void getNews(){
+    public void getNews(){
         url = "https://newsapi.org/v1/articles?source=the-next-web&sortBy=latest&apiKey=0d913fbce03540799054a4633035a858";
         RequestQueue queue = Volley.newRequestQueue(this);
         JsonObjectRequest jsObjRequest = new JsonObjectRequest
@@ -140,7 +140,7 @@ public void getNews(){
     }
 ```
 It will call the newsModel() method. It is the class that gets the news from the google and it will pass the details of the news
- as a string back to the getNews() method, which will further display in the screen. In NewsModel(), it will get the title, description and image of the news. when a user clicks on the news, the current clicked news title, description and image is fetched and will return to the getNews() method.
+ as a string back to the getNews() method, which will further display in the screen. In NewsModel(), it will get the title, description and url of image of the news. The url will fetch the image of the news clciked by the user. when a user clicks on the news, the current clicked news title, description and image is fetched and will return to the getNews() method.
 ```
 public class NewsModel {
     String title;
@@ -196,7 +196,7 @@ private class DrawerItemClickListener implements ListView.OnItemClickListener {
     }
 ```
 ### MapsActivity
-if the position of the item clicked on the menu bar is 1, the news activity will call the map activity. While calling this activity, the oncreate() method will display the layout activity_maps with the toolbar title as Traffic. 
+If the position of the item clicked on the menu bar is 1, the news activity will call the map activity. While calling this activity, the oncreate() method will display the layout activity_maps layout resource. The textview is initialized to the variable mTitle. The mTitle of the toolbar is set the title as Traffic. 
 ```
         setContentView(R.layout.activity_maps);
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
@@ -204,7 +204,7 @@ if the position of the item clicked on the menu bar is 1, the news activity will
         TextView mTitle = (TextView) toolbar.findViewById(R.id.toolbar_title);
         mTitle.setText("Traffic");
 ```
-This activity will check whether any designation address is given by the user to check the traffic. If no address is given, it will give the message as 'please enter the address'. It will a;so call the drawer layout as same as newsactivity.
+The address is intialized to the variable address in the oncreate() method. An editor action result is set for the address which will call the onEditorAction() function. This activity will check the event and an enter key is pressed by the user. If event is null and enter key is not pressed, the user hadn't given any address else the designation address had been given by the user to check the traffic. It will get the address to variablke name1. It will check whether name1 is null or not. If not null, it will call getRoute() method. If no address is given, it will give the message as 'please enter the address'. It will also call the drawer layout as same as newsactivity.
 ```
         address = (EditText) findViewById(R.id.address);
         address.setOnEditorActionListener(new TextView.OnEditorActionListener() {
@@ -228,14 +228,13 @@ This activity will check whether any designation address is given by the user to
             }
         });
 ```
-It will call the getRoute() function if the entered address string is not null. Passing the address as string to the url and feteching the data as response. It will get the altitude and longitude. If the location is changed, it will get the current poosition.
+It will call the getRoute() function if the entered address string is not null. Passing the address as string to the url and getting the data as JSON response. If the destination marker is not null, it will remove the marker. It will get the altitude and longitude. If the location is changed, it will get the current poosition. It will get the results to the variable location as string and is given to a JSON array. Iterating over every element in the array, it will get the latitude and longitude of the new location and it is set as the destination. A marker is set with the new destination in the map. An error listener is set to identify the error that occurs.
 ```
   public void getRoute(String addressName) {
         url = "https://maps.googleapis.com/maps/api/geocode/json?address="+addressName+"&key=AIzaSyBu4xO13m6GZCiUWmsZcYo2thfZF390zfo";
         RequestQueue queue = Volley.newRequestQueue(this);
         JsonObjectRequest jsObjRequest = new JsonObjectRequest
                 (Request.Method.GET, url, null, new Response.Listener<JSONObject>() {
-
                     @Override
                     public void onResponse(JSONObject response) {
                        if(destinatiomarker!=null){
@@ -250,30 +249,22 @@ It will call the getRoute() function if the entered address string is not null. 
                         }
                         try {
                             JSONArray array = new JSONArray(location);
-
                             for(int i=0;i<array.length();i++){
                             JSONObject part = array.getJSONObject(i);
                                 String geometry = part.getString("geometry");
                                 Log.i("geometry",geometry);
-
                                 JSONObject part1=new JSONObject(geometry);
                                 JSONObject part2=part1.getJSONObject("location");
-
-
                              lat1 = part2.getDouble("lat");
                              lng1 = part2.getDouble("lng");
                                 destination = new LatLng(lat1,lng1);
                             Log.i("lat1andLng1",String.valueOf(lat1)+"  "+String.valueOf(lng1));
-                                //LatLng latLng = new LatLng(lat1, lng1);
                                 MarkerOptions markerOptions = new MarkerOptions();
-
                                 markerOptions.position(destination);
                                 markerOptions.title("destination");
                                 markerOptions.icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED));
                                 destinatiomarker = mMap.addMarker(markerOptions);
-                                //move map camera
                                 mMap.moveCamera(CameraUpdateFactory.newLatLng(destination));
-                                //mMap.animateCamera(CameraUpdateFactory.zoomTo(20));
                                 if(MarkerPoints.size()>0){
                                 MarkerPoints.add(1,destination);
                                 }
@@ -281,7 +272,6 @@ It will call the getRoute() function if the entered address string is not null. 
                         } catch (JSONException e) {
                             e.printStackTrace();
                         }
-
                         drawpath();
                     }
                 }, new Response.ErrorListener() {
@@ -293,7 +283,7 @@ It will call the getRoute() function if the entered address string is not null. 
 
     }
 ```
-If the user clicks on the menu bar items and if the position is 0, it will call the news activity and display its layout. If the position is 1, it will remain in the same traffic page and will close the drawer. If the position is 2,it will call the weather forecast activity and shows its layout page.
+If the user clicks on the menu bar items and if the position is 0, it will call the news activity and display its layout. If the position is 1, it will remain in the same traffic page and will close the drawer so no change for the view is required. If the position is 2,it will call the weather forecast activity and shows its layout page.
 ```
    private class DrawerItemClickListener implements ListView.OnItemClickListener {
         @Override
