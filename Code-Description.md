@@ -11,7 +11,7 @@ public class MainActivity extends AppCompatActivity {
 }
 ```
 ### NewsActivity
-Here the layout activity_news is shown as the content view layout when the activity is initialized with oncreate() method. The progress is initialized to the variable progressBar and set it as visible. The toolbar of the view is set to variable toolbar. The textview is initialized to a variable mTitle. The text of mTitle is set to 'News'.  
+Here the layout activity_news is shown as the content view layout when the activity is initialized with oncreate() method. The progress is initialized to the variable progressBar and set it as visible. The toolbar of the view is set to variable toolbar. A support action bar is set to the toolbar which is considered as app bar to display the title. The textview is initialized to a variable mTitle. The text of mTitle is set to 'News'.  
 ```
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -23,7 +23,7 @@ Here the layout activity_news is shown as the content view layout when the activ
         TextView mTitle = (TextView) toolbar.findViewById(R.id.toolbar_title);
         mTitle.setText("News");
 ```
-A menu bar is shown in the left drawer with an array list of news, weather and traffic. here for the toolbar, title 'news' is given. It will call the ScreenSlidePageFragment() function. It will check the menu bar item clicked function for calling the corresponding activity.
+A drawer layout is initialized to mDrawerLayout and list view is initialized to mDrawerList. A menu bar is shown in the left drawer with an array list of news, weather and traffic. Here for the toolbar, title 'news' is given. For the drawer layout, a drawer listener is set which will further invoke the onitem click listener for the drawer. List of news is shown side by side which is called by the ScreenSlidePageFragment() function. It will check the menu bar item clicked function for calling the corresponding activity. The oncreate() method will call the getNews() method for getting the news from google.
 ```
         mDrawerLayout = (DrawerLayout) findViewById(R.id.drawer_layout);
         mDrawerList = (ListView) findViewById(R.id.left_drawer);
@@ -39,7 +39,7 @@ A menu bar is shown in the left drawer with an array list of news, weather and t
         getNews();
     }
 ```
-For sliding the pages we are calling the screenslidepagefragment. So more news will be in the right side of the screen and we can slide each news. 
+For sliding the pages we are calling the ScreenSlidePagerAdapter() method class . So more news will be in the right side of the screen and we can slide each news. we are initializing a list. Here, the progress bar is set to visible. We will set a ScreenSlidePageFragment to get the posion of the item. we will also call getCount() method to get the list size and the position also.
 ```
 private class ScreenSlidePagerAdapter extends FragmentStatePagerAdapter {
         ArrayList<NewsModel> list1 = new ArrayList<>();
@@ -47,27 +47,62 @@ private class ScreenSlidePagerAdapter extends FragmentStatePagerAdapter {
             super(fm);
             list1 = list;
         }
-
         @Override
         public android.support.v4.app.Fragment getItem(int position) {
             Log.i("getItem",String.valueOf(position));
             progressBar.setVisibility(View.INVISIBLE);
             ScreenSlidePageFragment screenSlidePageFragment = new ScreenSlidePageFragment();
-           // mPagerAdapter.notifyDataSetChanged();
             return   screenSlidePageFragment.newInstance(list1.get(position));
+        }
+        @Override
+        public int getCount() {
+            return list.size();
+        }
+        @Override
+        public int getItemPosition(Object object) {
+            return POSITION_NONE;
         }
     }
 ```
-The oncreate() method will call the getNews() function, which is used to fetch and display the news for user. The result will be as JSON response which is further taken into our required format using model.
+In the screen slide page fragment, will have the root view of fragment_screen_slide_page layout resource. The oncreate() method in fragment will intent to the WebViewActivity class. In the fragment it consists of a button for readmore and is initialized to variable readmore. It will initialize the text view and image view to set the title, descritpion and image of the news report. The title1 variable is set with the title of the news return from the WebViewActivity.  The description1 is set with the text of descritpion of the news.
+```
+       ViewGroup rootView = (ViewGroup) inflater.inflate(
+                R.layout.fragment_screen_slide_page, container, false);
+        Button readmore = (Button) rootView.findViewById(R.id.readmore);
+        readmore.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(getContext(),WebViewActivity.class);
+                intent.putExtra("readmore",readMore);
+                intent.setAction("ScreenSlidePageFragment");
+                startActivity(intent);
+            }
+        });
+        TextView title1 = (TextView) rootView.findViewById(R.id.title);
+        TextView description1 = (TextView) rootView.findViewById(R.id.description);
+        ImageView urltoimage1 = (ImageView) rootView.findViewById(R.id.image);
+        title1.setText(title);
+```
+In WebViewActivity class, the layout view activity_web_view is set as the content view of the application. The webview in the layout is initialized to the variable myWebView. Then it will check the condition that the intent is not null and the action is ScreenSlidePageFragment with if loop, then it will get the readmore string to url. The url is loaded for the web view when the user clicks on the read more button to get more details.
+```
+   protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_web_view);
+        Intent intent = getIntent();
+        WebView myWebView = (WebView) findViewById(R.id.webview);
+        if(intent!=null&&intent.getAction().equals("ScreenSlidePageFragment")){
+        String url = intent.getStringExtra("readmore");
+        myWebView.loadUrl(url);
+       }
+    }
+```
+The oncreate() method will call the getNews() function, which is used to fetch and display the news for user. The result will be as JSON response which is further taken into our required format using Newsmodel. It will get the articles of the JSON object as an array and processing the array is done. It will iterate over all the items in the array and will get the title, descriptioon and image of the news to different variables. Those are then passed to the NewsModel() to get the news in the specified model and to display it i the app view. An error listener will identify if any of the error occurs. when new news occurs, it is added to the queue as the json response.
 ```
 public void getNews(){
-        //news Api org
         url = "https://newsapi.org/v1/articles?source=the-next-web&sortBy=latest&apiKey=0d913fbce03540799054a4633035a858";
         RequestQueue queue = Volley.newRequestQueue(this);
         JsonObjectRequest jsObjRequest = new JsonObjectRequest
-
                 (Request.Method.GET, url, null, new Response.Listener<JSONObject>() {
-
                     @Override
                     public void onResponse(JSONObject response) {
                        Log.i("result",response.toString());
@@ -75,48 +110,37 @@ public void getNews(){
                             String articles = response.get("articles").toString();
                             JSONArray array=new JSONArray(articles);
                             for(int i=0;i<array.length();i++){
-
                                 JSONObject jsonpart = array.getJSONObject(i);
                                 String title = jsonpart.get("title").toString();
                                 String description = jsonpart.get("description").toString();
                                 String urlToImage = jsonpart.get("urlToImage").toString();
                                 String readmore = jsonpart.get("url").toString();
-
                                 Log.i("title",title);
-                                //jsonpart.get("description");
-                                //jsonpart.get("urlToImage");
                                 newsModel = new NewsModel();
                                 newsModel.setTitle(title);
                                 newsModel.setDescription(description);
                                 newsModel.setReadmore(readmore);
                                 newsModel.setUrlofImage(urlToImage);
-
                                 list.add(newsModel);
-                               // progress.dismiss();
                                 mPagerAdapter.notifyDataSetChanged();
                             }
                         } catch (JSONException e) {
                             e.printStackTrace();
                         }
-
                         Log.i("list",String.valueOf(list.size()));
                         Log.i("list",list.toString());
-
                     }
                 }, new Response.ErrorListener() {
-
                     @Override
                     public void onErrorResponse(VolleyError error) {
-                        // TODO Auto-generated method stub
                         Log.i("response",error.toString());
-
                     }
                 });
         queue.add(jsObjRequest);
     }
 ```
 It will call the newsModel() method. It is the class that gets the news from the google and it will pass the details of the news
- as a string back to the getNews() method, which will further display in the screen.
+ as a string back to the getNews() method, which will further display in the screen. In NewsModel(), it will get the title, description and image of the news. when a user clicks on the news, the current clicked news title, description and image is fetched and will return to the getNews() method.
 ```
 public class NewsModel {
     String title;
@@ -149,7 +173,7 @@ public class NewsModel {
     }
 }
 ```
-The menu bar is clicked is checked by clicklistener function. If the position is 0, the drawer is closed. If it is 1, then it will call the maps activity and will move to its layout. And if it is 2, it will go for weather forecasting and its layout.
+The menu bar is clicked is checked by clicklistener function which is set for the drawer. The listener will pass the position of the list view clicked by the user, which is used to process the onclick() method. If the position is 0, the drawer is closed. ie, the news activity itself need to be showed so no change in the view. If it is 1, then it will call the maps activity and will move to its layout and starts activity MapsActivity. And if it is 2, it will go for weather forecasting and its layout by invoking the WeatherForcast class which starts the corresponding activity.
 ```
 private class DrawerItemClickListener implements ListView.OnItemClickListener {
         @Override
