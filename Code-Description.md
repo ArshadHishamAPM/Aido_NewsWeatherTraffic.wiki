@@ -228,7 +228,7 @@ The address is intialized to the variable address in the oncreate() method. An e
             }
         });
 ```
-It will call the getRoute() function if the entered address string is not null. Passing the address as string to the url and getting the data as JSON response. If the destination marker is not null, it will remove the marker. It will get the altitude and longitude. If the location is changed, it will get the current poosition. It will get the results to the variable location as string and is given to a JSON array. Iterating over every element in the array, it will get the latitude and longitude of the new location and it is set as the destination. A marker is set with the new destination in the map. An error listener is set to identify the error that occurs.
+It will call the getRoute() function if the entered address string is not null. Passing the address as string to the url and getting the data as JSON response. If the destination marker is not null, it will remove the marker. It will get the altitude and longitude. If the location is changed, it will get the current poosition. It will get the results to the variable location as string and is given to a JSON array. Iterating over every element in the array, it will get the latitude and longitude of the new location and it is set as the destination. A marker is set with the new destination in the map. An error listener is set to identify the error that occurs. It will call the drawpath() method, which is used to draw the marker on the map with new latitude and longitude which is fetched with the url.
 ```
   public void getRoute(String addressName) {
         url = "https://maps.googleapis.com/maps/api/geocode/json?address="+addressName+"&key=AIzaSyBu4xO13m6GZCiUWmsZcYo2thfZF390zfo";
@@ -306,7 +306,7 @@ If the user clicks on the menu bar items and if the position is 0, it will call 
     }
 ```
 ### Weather
-When the user clicks on menu bar,weather, the position is 2 and main program will call the weatherforecast class. It will display the layout content_weather_forcast and set title as weather. First it will show the weather report of Palo Alto. The user can enter the city name where in which we want the weather report. If the user had entered any city name or removed Palo Alto it will call the function getWeather().
+When the user clicks on menu bar,weather, the position is 2 and main program will call the weatherforecast class. The toolbar is initialized to variable toolbar and text view is initialized to mTitle variable in the oncreate() method of the activity. It will display the layout content_weather_forcast and set title as weather. First it will show the weather report of Palo Alto. The edit text is initialized to cityname an editor action listener is set to it. The user can enter the city name where in which we want the weather report. If the user had entered any city name or removed Palo Alto it will detect an event happened when the user press enter key. It will get the name of the city and will check whether it is null or not. If not null, it will call the function getWeather(). If null it will display the message to enter the name.
 ```
         setContentView(R.layout.content_weather_forcast);
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
