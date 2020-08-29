@@ -1,7 +1,6 @@
-The main program when we click on the app will call the mainactivity. In main activity we will see the layout of activity_main.xml. On creating it will call the NewsActivity class. That is, it will move on to next activity news. On clicking the app, the user will first see the news details.
+The main program when we click on the app will call the mainactivity. In main activity we will see the layout of activity_main.xml. In oncreate() method we are initializing the activity and we are setting the content view of the UI with activity_main layout resource. It will call the NewsActivity class. That is, it will move on to next activity news. On clicking the app, the user will first see the news details.
 ```
 public class MainActivity extends AppCompatActivity {
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -12,56 +11,31 @@ public class MainActivity extends AppCompatActivity {
 }
 ```
 ### NewsActivity
-Here the layout activity_news is shown. A menu bar is shown in the left drawer with an array list of news, weather and traffic. here for the toolbar, title 'news' is given. It will call the ScreenSlidePageFragment() function. It will check the menu bar item clicked function for calling the corresponding activity.
+Here the layout activity_news is shown as the content view layout when the activity is initialized with oncreate() method. The progress is initialized to the variable progressBar and set it as visible. The toolbar of the view is set to variable toolbar. The textview is initialized to a variable mTitle. The text of mTitle is set to 'News'.  
 ```
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_news);
-
         progressBar = (ProgressBar)findViewById(R.id.progress) ;
         progressBar.setVisibility(View.VISIBLE);
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         TextView mTitle = (TextView) toolbar.findViewById(R.id.toolbar_title);
         mTitle.setText("News");
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-
+```
+A menu bar is shown in the left drawer with an array list of news, weather and traffic. here for the toolbar, title 'news' is given. It will call the ScreenSlidePageFragment() function. It will check the menu bar item clicked function for calling the corresponding activity.
+```
         mDrawerLayout = (DrawerLayout) findViewById(R.id.drawer_layout);
         mDrawerList = (ListView) findViewById(R.id.left_drawer);
         ArrayList arrayList = new ArrayList();
         arrayList.add("News");
         arrayList.add("Traffic");
         arrayList.add("Weather");
-        // Set the adapter for the list view
-        mDrawerList.setAdapter(new ArrayAdapter<String>(this,
-                R.layout.listtextview, arrayList));
-        mDrawerToggle = new ActionBarDrawerToggle(this, mDrawerLayout,
-                R.string.drawer_open, R.string.drawer_close) {
-
-            /** Called when a drawer has settled in a completely closed state. */
-            public void onDrawerClosed(View view) {
-                super.onDrawerClosed(view);
-                //getActionBar().setTitle("mTitle");
-                invalidateOptionsMenu(); // creates call to onPrepareOptionsMenu()
-            }
-
-            /** Called when a drawer has settled in a completely open state. */
-            public void onDrawerOpened(View drawerView) {
-                super.onDrawerOpened(drawerView);
-               // getActionBar().setTitle("mDrawerTitle");
-                invalidateOptionsMenu(); // creates call to onPrepareOptionsMenu()
-            }
-        };
-
-        // Set the drawer toggle as the DrawerListener
         mDrawerLayout.setDrawerListener(mDrawerToggle);
-
-        // Set the list's click listener
         mDrawerList.setOnItemClickListener(new DrawerItemClickListener());
-
         mPager = (ViewPager) findViewById(R.id.pager);
         mPagerAdapter = new ScreenSlidePagerAdapter(getSupportFragmentManager(),list);
-        
+        mPager.setAdapter(mPagerAdapter);
         getNews();
     }
 ```
