@@ -306,7 +306,7 @@ If the user clicks on the menu bar items, drawer item listener will get the post
     }
 ```
 ### Weather
-When the user clicks on menu bar,weather, the position is 2 and main program will call the weatherforecast class. The toolbar is initialized to variable toolbar and text view is initialized to mTitle variable in the oncreate() method of the activity. It will display the layout content_weather_forcast and set title as weather. First it will show the weather report of Palo Alto. The edit text is initialized to cityname an editor action listener is set to it. The user can enter the city name where in which we want the weather report. If the user had entered any city name or removed Palo Alto it will detect an event happened when the user press enter key. It will get the name of the city and will check whether it is null or not. If not null, it will call the function getWeather(). If null it will display the message to enter the name.
+When the user clicks on menu bar,weather, the position is 2 and main program will call the weatherforecast class. The toolbar is initialized to variable toolbar and text view is initialized to mTitle variable in the oncreate() method of the activity. It will display the layout content_weather_forcast and set title as weather. First it will show the weather report of Palo Alto. The edit text is initialized to city name and an editor action listener is set to it. The user can enter the city name where in which we want the weather report. If the user had entered any city name or removed Palo Alto it will detect an event happened when the user press enter key in the onEditorAction() method. It will get the name of the city and will check whether it is null or not. If not null, it will call the function getWeather(). If city name is null it will display the message to enter the name.
 ```
         setContentView(R.layout.content_weather_forcast);
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
@@ -331,7 +331,6 @@ When the user clicks on menu bar,weather, the position is 2 and main program wil
                         getWeather(url);
                     }
                     else {
-
                         Toast.makeText(getApplicationContext(),"Please Enter city name",Toast.LENGTH_SHORT).show();
                     }
                 }
@@ -339,7 +338,7 @@ When the user clicks on menu bar,weather, the position is 2 and main program wil
             }
         });
 ```
-The getWeather() is given below. It will get the weather report as JSON response and will pass it to weatherModel() function. From there it will display in the correct model. 
+The getWeather() is given below. It will get the weather report as JSON response. It will get the list from the json response to the variable weatherinfo in the try loop. An JSON array is initialized with this weatherinfo list. It will iterate over the entire elements in the array and each element is given to the variable jsonPart. The date and main of each array element is given to the strings data and object. From the string object it will get ythe pressure, humidity and temperature. WeatherModel() is initialized and the description of the weather is passed to the weatherModel() function. In that function, it will set the pressure, temperature, humidity and date and will return these values to the getWeather() function. In the recycler view it will display these values using the RecylerviewAdapter. An error listener is set to catch the errors that occurs while executing this functions.
 ```
 public void getWeather(String url){
         RequestQueue queue = Volley.newRequestQueue(this);
@@ -416,7 +415,7 @@ public void getWeather(String url){
         queue.add(jsObjRequest);
     }
 ```
-Here, we are fetching the data date wise. It will display the data based on the latest date and time. It will fetch the JSON response and will change it into the string model which we want to display. 
+Here, we are fetching the data date wise. It will display the data based on the latest date and time. It will fetch the JSON response and will change it into the string model which we want to display. The weatherModel() will set the weather information as the current information using 'this'. It will get the Temp with getTemp() method and will set the temperature with current value that is fetched with getTemp() method. It will also get the pressure, humidity and date with functions such as getPressure(), getHumidity() and getDate(). It will also set the pressure, humidity and date with the return values of these functions using 'this' to get the current value.
 ```
 public WeatherModel() {
     }
@@ -470,7 +469,7 @@ public WeatherModel() {
         dest.writeString(date);
         dest.writeString(pressure);
 ```
-It will also check the item clicked in the menu bar. If the item clicked is new, which have position 0, it will call the news activity. If the position of item clicked is 1, that is traffic will execute the maps activity. If the item clicked is weather itself, the drawer will be closed.
+It will also check the item clicked in the menu bar. When the user clicks on a menu bar item, a drawer item click listener will initiate the onItemClick() method and will pass the postion of the item. If the item clicked is news, which have position 0, it will call the news activity and its functionalities. If the position of item clicked is 1, that is traffic will execute the maps activity. If the item clicked is weather itself, the drawer will be closed and will remain in the same page.
 ```
 private class DrawerItemClickListener implements ListView.OnItemClickListener {
         @Override
