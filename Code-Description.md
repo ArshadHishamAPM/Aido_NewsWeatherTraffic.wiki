@@ -439,28 +439,22 @@ public WeatherModel() {
     public void setHumidity(String humidity) {
         this.humidity = humidity;
     }
-
     public String getPressure() {
         return pressure;
     }
-
     public void setPressure(String pressure) {
         this.pressure = pressure;
     }
-
     public String getDate() {
         return date;
     }
-
     public void setDate(String date) {
         this.date = date;
     }
-
     @Override
     public int describeContents() {
         return 0;
     }
-
     @Override
     public void writeToParcel(Parcel dest, int flags) {
         dest.writeString(weatherinfo);
@@ -468,6 +462,26 @@ public WeatherModel() {
         dest.writeString(humidity);
         dest.writeString(date);
         dest.writeString(pressure);
+```
+In the RecyclerViewAdapter,in the onCreateViewHolder() method, it will disply the layout of recyclerviewlayout resource. It will also initialize the viewHolder with the variable v as view. This will call the onBindViewHolder() method.
+```
+      View v = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.recyclerviewlayout, parent, false);
+        ViewHolder viewHolder = new ViewHolder(v);
+```
+onBindViewHolder() method will have the position as the function parameter. It will get the position from the list into the variable weatherModel. It will get the temperature to the varaible temp. We are getting the variable temp1 with int value of temp-273.15. The weather information is displayed in the log. The holder is setting the text of date, pressure, humidity and temperature by getting the values from the weatherModel variable which we initialized with the list.
+```
+public void onBindViewHolder(ViewHolder holder, int position) {
+        WeatherModel weatherModel = list.get(position);
+        double temp = Double.parseDouble(weatherModel.getTemp());
+        int temp1 =  (int) (temp-273.15);
+        Log.i("weathorinAdapter",weatherModel.getWeatherinfo()+ " " +weatherModel.getTemp()+" "+weatherModel.getHumidity());
+        holder.date.setText(weatherModel.getDate());
+        holder.weather.setText(weatherModel.getWeatherinfo());
+        holder.temp.setText("Temprature : "+temp1+"°c");
+        holder.humidity.setText("Humidity : "+weatherModel.getHumidity()+"%");
+        holder.pressure.setText("Pressure : "+weatherModel.getPressure()+"hPa");
+    }
 ```
 It will also check the item clicked in the menu bar. When the user clicks on a menu bar item, a drawer item click listener will initiate the onItemClick() method and will pass the postion of the item. If the item clicked is news, which have position 0, it will call the news activity and its functionalities. If the position of item clicked is 1, that is traffic will execute the maps activity. If the item clicked is weather itself, the drawer will be closed and will remain in the same page.
 ```
