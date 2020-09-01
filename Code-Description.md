@@ -39,7 +39,7 @@ A drawer layout is initialized to mDrawerLayout and list view is initialized to 
         getNews();
     }
 ```
-For sliding the pages we are calling the ScreenSlidePagerAdapter() method class . So more news will be in the right side of the screen and we can slide each news. we are initializing a list. Here, the progress bar is set to visible. We will set a ScreenSlidePageFragment to get the posion of the item. we will also call getCount() method to get the list size and the position also.
+For sliding the pages we are calling the ScreenSlidePagerAdapter() method class . So more news will be in the right side of the screen and we can slide each news. we are initializing a list. Here, the progress bar is set to visible. We will set a ScreenSlidePageFragment to get the posion of the item. we will also call getCount() method which will return the list size and the position also.
 ```
 private class ScreenSlidePagerAdapter extends FragmentStatePagerAdapter {
         ArrayList<NewsModel> list1 = new ArrayList<>();
@@ -96,7 +96,7 @@ In WebViewActivity class, the layout view activity_web_view is set as the conten
        }
     }
 ```
-The oncreate() method will call the getNews() function, which is used to fetch and display the news for user. The result will be as JSON response which is further taken into our required format using Newsmodel. It will get the articles of the JSON object as an array and processing the array is done. It will iterate over all the items in the array and will get the title, descriptioon and image of the news to different variables. Those are then passed to the NewsModel() to get the news in the specified model and to display it i the app view. An error listener will identify if any of the error occurs. when new news occurs, it is added to the queue as the json response.
+The oncreate() method will call the getNews() function, which is used to fetch and display the news for user. The result will be as JSON response which is further taken into our required format using Newsmodel. It will get the articles of the JSON object as an array and processing the array is done. It will iterate over all the items in the array and will get the title, descriptioon and image of the news to different variables. Those are then passed to the NewsModel() to get the news in the specified model and to display it in the app view. It is the added to a list. The pager adapter will set to notify that the data is changed. An error listener will identify if any of the error occurs. when new news occurs, it is added to the queue as the json response.
 ```
     public void getNews(){
         url = "https://newsapi.org/v1/articles?source=the-next-web&sortBy=latest&apiKey=0d913fbce03540799054a4633035a858";
@@ -140,7 +140,7 @@ The oncreate() method will call the getNews() function, which is used to fetch a
     }
 ```
 It will call the newsModel() method. It is the class that gets the news from the google and it will pass the details of the news
- as a string back to the getNews() method, which will further display in the screen. In NewsModel(), it will get the title, description and url of image of the news. The url will fetch the image of the news clciked by the user. when a user clicks on the news, the current clicked news title, description and image is fetched and will return to the getNews() method.
+ as a string back to the getNews() method, which will further display in the screen. In NewsModel() the getDescription(),getTitle() and getUrlOfImage() will return the description, title and url of image of the news. The getReadmore() will return the readmore value. The url will fetch the image of the news clicked by the user. When a user clicks on the news, the current clicked news title, description and image is fetched and will return to the getNews() method.
 ```
 public class NewsModel {
     String title;
@@ -283,7 +283,7 @@ It will call the getRoute() function if the entered address string is not null. 
 
     }
 ```
-If the user clicks on the menu bar items and if the position is 0, it will call the news activity and display its layout. If the position is 1, it will remain in the same traffic page and will close the drawer so no change for the view is required. If the position is 2,it will call the weather forecast activity and shows its layout page.
+If the user clicks on the menu bar items, drawer item listener will get the postiton of the item clicked is given to the onitemClick() function and It will check whicj item is clicked. If the position is 0, it will call the news activity and display its layout and functionalities. If the position is 1, it will remain in the same traffic page and will close the drawer so no change for the view is required. If the position is 2,it will call the weather forecast activity and shows its layout page.
 ```
    private class DrawerItemClickListener implements ListView.OnItemClickListener {
         @Override
