@@ -204,7 +204,7 @@ If the position of the item clicked on the menu bar is 1, the news activity will
         TextView mTitle = (TextView) toolbar.findViewById(R.id.toolbar_title);
         mTitle.setText("Traffic");
 ```
-The address is intialized to the variable address in the oncreate() method. An editor action result is set for the address which will call the onEditorAction() function. This activity will check the event and an enter key is pressed by the user. If event is null and enter key is not pressed, the user hadn't given any address else the designation address had been given by the user to check the traffic. It will get the address to variablke name1. It will check whether name1 is null or not. If not null, it will call getRoute() method. If no address is given, it will give the message as 'please enter the address'. It will also call the drawer layout as same as newsactivity.
+The address is intialized to the variable address in the oncreate() method. An editor action result is set for the address which will call the onEditorAction() function. This activity will check the event and an enter key is pressed by the user. If event is null and enter key is not pressed, the user hadn't given any address else the destination address had been given by the user to check the traffic. It will get the address to variable name1. It will check whether name1 is null or not. If not null, it will call getRoute() method. If no address is given, it will give the message as 'please enter the address'. It will also call the drawer layout as same as newsactivity.
 ```
         address = (EditText) findViewById(R.id.address);
         address.setOnEditorActionListener(new TextView.OnEditorActionListener() {
@@ -282,6 +282,25 @@ It will call the getRoute() function if the entered address string is not null. 
         queue.add(jsObjRequest);
 
     }
+```
+In the drawpath() method, it will get the origin and the destination if the size of the MarkeeerPoints is greater than or equals to 2 in the if loop.  It will call the getUrl() method with the origin and destination to geth the corresponding url. Then it will call the FetchUrl() method. In the background it will create a HTTP connection with the given url. Then it will start downloading json data from Google Directions API. In the post execution it will get the routes. It will move the camera nad also animate the camera with the new route.
+```
+public void drawpath(){
+    if (MarkerPoints.size() >= 2) {
+                   LatLng origin = MarkerPoints.get(0);
+                    LatLng dest = MarkerPoints.get(1);
+        Log.i("direction","called");
+                    // Getting URL to the Google Directions API
+                   Log.i("originanddestination",String.valueOf(origin.latitude));
+                    String url = getUrl(origin, dest);
+                    Log.d("onMapClick", url.toString());
+                    FetchUrl FetchUrl = new FetchUrl();
+                    // Start downloading json data from Google Directions API
+                    FetchUrl.execute(url);
+                    //move map camera
+                    mMap.moveCamera(CameraUpdateFactory.newLatLng(origin));
+                    mMap.animateCamera(CameraUpdateFactory.zoomTo(11));
+}
 ```
 If the user clicks on the menu bar items, drawer item listener will get the postiton of the item clicked is given to the onitemClick() function and It will check whicj item is clicked. If the position is 0, it will call the news activity and display its layout and functionalities. If the position is 1, it will remain in the same traffic page and will close the drawer so no change for the view is required. If the position is 2,it will call the weather forecast activity and shows its layout page.
 ```
