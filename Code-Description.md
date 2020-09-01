@@ -283,7 +283,7 @@ It will call the getRoute() function if the entered address string is not null. 
 
     }
 ```
-In the drawpath() method, it will get the origin and the destination if the size of the MarkeeerPoints is greater than or equals to 2 in the if loop.  It will call the getUrl() method with the origin and destination to geth the corresponding url. Then it will call the FetchUrl() method. In the background it will create a HTTP connection with the given url. Then it will start downloading json data from Google Directions API. In the post execution it will get the routes. It will move the camera nad also animate the camera with the new route.
+In the drawpath() method, it will get the origin and the destination if the size of the MarkerPoints is greater than or equals to 2 in the if loop.  It will call the getUrl() method with the origin and destination to geth the corresponding url. Then it will call the FetchUrl() method. In the background it will create a HTTP connection with the given url. Then it will start downloading json data from Google Directions API. In the post execution it will get the routes. It will move the camera nad also animate the camera with the new route.
 ```
 public void drawpath(){
     if (MarkerPoints.size() >= 2) {
